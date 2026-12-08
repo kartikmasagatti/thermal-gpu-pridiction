@@ -1,0 +1,5 @@
+{
+  "name": "ECO-DC · GPU Thermal Control",
+  "description": "Upload NVIDIA telemetry, replay at 1 Hz, run staged XGBoost peak GPU temperature predictions across nine trained models, and monitor ESP32 thermal control feedback.",
+  "requestFramePermissions": []
+}
