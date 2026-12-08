@@ -1,0 +1,22 @@
+ECO-DC FINAL MATCHED SOFTWARE V10 — VALIDATION
+==============================================
+
+Software checks run for this release:
+- Python unit/integration tests: 67 passed.
+- Python syntax compilation: passed.
+- All nine supplied XGBoost JSON models loaded and exercised by predictor tests.
+- Root/deploy firmware copies byte-for-byte identical.
+- Firmware C++ syntax-only compilation with Arduino API stubs for ESP32 core branches 2, 3 and 4: passed.
+- New regression tests reproduce the screenshot state (FAN_TACH_FAILSAFE / 0 RPM / healthy sensor / safe temperature) and confirm the UI allows explicit disarm without treating the fan as healthy.
+- Tests also confirm that stale/bad sensor, temperature at/above cutoff, overtemperature lockout, PWM initialization failure, missing telemetry and unsynchronized COM link block recovery disarm.
+- Tests confirm fresh tach feedback remains mandatory before heater PWM after a cooling demand.
+
+Not verified in this environment:
+- Full Arduino IDE compile with the exact ESP32 board package and library versions installed on the user's PC.
+- Windows COM port operation and browser rendering on the user's device.
+- Physical fan RPM/PWM waveform, fan blue/yellow pinout, transistor wiring, DS18B20 accuracy, MOSFET gate voltage, heater current/temperature, adapter behavior, fuse or thermal cutoff.
+
+Critical commissioning note:
+A 100% fan PWM value is a commanded PWM request, not proof that the fan is physically spinning. If tach remains 0 RPM while a cooling tier is active, the firmware must keep the heater OFF. Verify physical fan operation and tach wiring before further heater testing. At DISARMED with a cleared recoverable lock, expected command state is fan 0%, heater 0%.
+
+Physical safety devices remain mandatory: fuse correctly DC-rated for the load, independent normally-closed thermal cutoff in series with the heater, emergency disconnect, and verified wiring/component pinouts.

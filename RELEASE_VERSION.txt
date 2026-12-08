@@ -1,0 +1,3 @@
+ECO-DC matched software revision: V10
+ESP32 serial protocol: V7
+Release date: 2026-11-30

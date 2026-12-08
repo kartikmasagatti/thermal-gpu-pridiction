@@ -1,0 +1,25 @@
+{
+  "model_family": "XGBoost",
+  "source_archive": "datacenter_project(1).zip",
+  "feature_order": [
+    "early_power_draw_W",
+    "early_utilization_gpu_pct",
+    "early_utilization_memory_pct",
+    "early_memory_used_MiB",
+    "early_memory_free_MiB",
+    "early_temperature_gpu",
+    "early_temperature_memory"
+  ],
+  "windows_seconds": [
+    10,
+    30,
+    60,
+    120,
+    180,
+    240,
+    300,
+    360,
+    600
+  ],
+  "note": "Original supplied model JSON files copied without retraining or modification."
+}

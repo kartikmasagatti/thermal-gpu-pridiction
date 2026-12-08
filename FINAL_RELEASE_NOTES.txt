@@ -1,0 +1,23 @@
+ECO-DC FINAL MATCHED SOFTWARE RELEASE — V10 (PROTOCOL V7)
+========================================================
+
+Use the PC dashboard and ESP32 firmware from this same extracted folder. Do not mix files from V7/V8/V9 folders.
+
+ESP32 sketch to upload in Arduino IDE:
+  firmware/esp32/ECO_DC_ESP32.ino
+
+Identical convenience copy:
+  ECO_DC_ESP32.ino
+
+Windows workflow:
+1. Extract this ZIP to a normal writable folder.
+2. Run setup_windows.bat once.
+3. Run run_tests.bat and continue only if it reports all tests passed.
+4. Upload the firmware/esp32 sketch to ESP32-WROOM-32 / ESP32 Dev Module.
+5. Close Arduino Serial Monitor/Plotter, start run_dashboard.bat, connect the COM port at 115200 baud.
+6. Prepare the CSV and replay. Arm only after reviewing the physical safety checklist.
+
+Recovery fix included:
+When the ESP32 has a recoverable fan-tach latch but sensor/PWM are healthy and temperature is below 45 °C, the dashboard enables **Clear recovered fault / disarm** even if fan RPM is zero. The command clears to DISARMED, heater OFF and fan idle request. It does not certify the fan; after re-arm, the ESP32 still waits for fresh fan tach pulses before heater PWM. Overtemperature and PWM-init failures remain locked.
+
+Serial protocol remains v7. Firmware root and deploy copies must be byte-for-byte identical.

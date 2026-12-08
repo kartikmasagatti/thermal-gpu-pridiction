@@ -1,0 +1,28 @@
+ECO-DC FINAL MATCHED BUILD — V10 SOFTWARE / PROTOCOL V7
+======================================================
+
+PC workflow:
+GPU telemetry CSV -> column mapping -> one-second replay -> staged XGBoost peak-temperature prediction -> validated USB JSON command -> ESP32 local safety and PWM control -> sensor/actuator telemetry to dashboard.
+
+Hardware profile (verify against the actual board and component datasheets):
+- DS18B20 data: GPIO4, 4.7 kOhm pull-up to 3.3 V.
+- Heater MOSFET gate: GPIO18 via 100 ohm; 10 kOhm gate-to-source pulldown.
+- BC547B fan PWM inverter: GPIO19 via 1 kOhm to base; base-emitter 10 kOhm pulldown; emitter to common GND; collector to fan blue PWM.
+- Fan tach: yellow to GPIO34 with external 10 kOhm pull-up to 3.3 V. Fan red to fused +12 V; black to common GND.
+- Fan blue PWM: 25 kHz; heater PWM: 1 kHz. Classic ESP32-WROOM-32 uses LEDC channel 8 for fan and channel 0 for heater.
+
+Control behavior:
+- Boot/disarmed/no valid prediction: heater 0%, fan 0% PWM request. A fan's physical rotor may not stop at 0% on all models.
+- Valid prediction: firmware selects the configured fan tier. Heater remains OFF until new tach pulses are observed after the fan demand starts.
+- Persistent active-cooling sensor, tach or host faults: heater OFF, full fan request, safety latch. Overtemperature: heater OFF, full fan request, restart required after inspection/cooling.
+- Safe explicit disarm can clear a recoverable latch when sensor is healthy, below 45 °C, and PWM initialization passed. No tach pulses are required to disarm. This leaves the fan unverified and heater OFF; tach is still mandatory before heater operation after re-arm.
+- Host command heartbeat every 750 ms; foreground lease 10 s; heater command removed after 2.5 s without a fresh foreground command; ESP32 host watchdog 3 s.
+
+Physical protection requirements before energizing the heater:
+- Correctly DC-rated fuse in series with heater supply.
+- Independent normally-closed thermal cutoff in series with heater.
+- Emergency/manual power disconnect.
+- Verified MOSFET, transistor and fan pinouts; common grounds; secure resistor/heatsink mounting and suitable power supply.
+- Never rely on software as the only overtemperature or overcurrent protection.
+
+Validation status is recorded in VALIDATION.txt.

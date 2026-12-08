@@ -1,0 +1,27 @@
+ECO-DC FINAL MATCHED SOFTWARE REVISION — V10 (SERIAL PROTOCOL V7)
+=================================================================
+
+Preserved from the validated V7 control baseline:
+- Streamlit dashboard, CSV preparation and staged one-second replay.
+- All nine original XGBoost JSON models, feature order and window schedule.
+- ESP32-WROOM-32 pin assignments, PWM frequencies/channels, supplied cooling tiers and heater cap.
+- Serial JSON-lines handshake and sequence synchronization at protocol v7.
+
+V10 recovery correction:
+- Root cause: the dashboard required `fan_ok` before enabling the recovered-fault/disarm button whenever thermal control had started. A FAN_TACH_FAILSAFE normally has no fresh tach pulses, so this requirement blocked the explicit disarm path in the firmware.
+- Added a separately tested PC safety policy: explicit recovery disarm is available only with a connected/ready/sequence-synchronized link, an active re-arm latch, a healthy DS18B20, temperature below 45 °C, and successful PWM initialization. It intentionally does not require fan RPM.
+- Firmware safe-disarm handler now clearly clears a recoverable latch only when the temperature sensor is healthy and below cutoff and PWM initialization is good. Overtemperature and PWM-init failures remain locked.
+- Clearing the latch returns the system to DISARMED, heater OFF and fan idle request. This does not declare the fan healthy. A later armed cooling demand still requires fresh tach pulses before heater output is enabled.
+- Dashboard differentiates `DISARMED · SAFETY LOCK` from an ordinary disarmed state.
+- Dashboard no longer silently swallows a failed explicit disarm send; it reports that the hardware state must be verified from telemetry.
+- Root and deployment firmware sketches are copied from the same source and validated byte-for-byte identical.
+
+Hardware safety limits retained:
+- Heater PWM maximum 60% (estimated 5.76 W at 12 V across 15 ohms).
+- ESP32 rig software temperature cutoff 45 °C; independent physical thermal cutoff, fuse and disconnect remain mandatory.
+- Heater remains OFF until valid prediction and fresh fan tach confirmation.
+
+Validation boundary:
+- Python regression tests are run against the full package.
+- C++ syntax-only checks use Arduino API stubs for ESP32 core branches 2, 3 and 4.
+- These checks are not a full Arduino IDE build with the user's exact local board package/libraries and do not substitute for physical testing of fan PWM, tach feedback, sensor, MOSFET, heater or hardware protections.

@@ -1,0 +1,39 @@
+ECO-DC FINAL MATCHED SOFTWARE RELEASE V10 (SERIAL PROTOCOL V7)
+==============================================================
+
+IMPORTANT: Extract this release into a NEW, EMPTY folder. Do not merge it
+into an old V7/V8/V9 folder and do not copy individual files over old builds.
+
+Recommended Windows destination:
+  C:\ECO_DC_FINAL_RELEASE_V10\
+
+After extraction, this folder must contain app.py, setup_windows.bat,
+run_tests.bat, run_dashboard.bat, ECO_DC_ESP32.ino, and the firmware\,
+models\, src\, config\ and tests\ folders directly inside it.
+
+SETUP
+1. Double-click setup_windows.bat once.
+2. Double-click run_tests.bat. Continue only if all tests pass.
+3. Open firmware\esp32\ECO_DC_ESP32.ino in Arduino IDE.
+4. Select ESP32 Dev Module / ESP32-WROOM-32 and upload.
+5. Close Arduino Serial Monitor/Plotter.
+6. Double-click run_dashboard.bat and connect the ESP32 COM port at 115200 baud.
+7. Prepare the CSV, start replay, and only arm after checking all physical protections.
+
+RECOVERY FIX
+If the ESP32 shows REARM_REQUIRED after a fan-tach fault, and the DS18B20
+is healthy below 45 C with PWM initialization successful, use
+Clear recovered fault / disarm. This sends arm=false and returns to DISARMED,
+heater OFF, fan idle request even when RPM is zero. It does NOT certify the
+fan. After re-arming, fresh tach pulses are still mandatory before heater PWM.
+Overtemperature and PWM-initialization lockouts cannot be cleared this way.
+
+PROTOCOL
+The dashboard and ESP32 use serial protocol v7. Use both from this folder;
+do not mix software files from older builds.
+
+SAFETY
+Do not energize the 12 V heater until its correctly DC-rated fuse, independent
+normally-closed thermal cutoff, emergency disconnect, wiring/component
+pinouts, common ground, power supply and heatsink mounting are verified.
+Software protection is not a substitute for physical protection.
